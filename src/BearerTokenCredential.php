@@ -2,6 +2,7 @@
 
 namespace AlibabaCloud\Credentials;
 
+use AlibabaCloud\Credentials\Utils\CredentialPath;
 use AlibabaCloud\Credentials\Utils\Filter;
 use AlibabaCloud\Credentials\Credential\CredentialModel;
 use AlibabaCloud\Credentials\Signature\BearerTokenSignature;
@@ -61,6 +62,7 @@ class BearerTokenCredential implements CredentialsInterface
         return new CredentialModel([
             'bearerToken' => $this->bearerToken,
             'type' => 'bearer',
+            'credentialPath' => CredentialPath::SOURCE_PARAMS . ',' . CredentialPath::TYPE_BEARER,
         ]);
     }
 

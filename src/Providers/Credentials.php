@@ -36,6 +36,11 @@ class Credentials
      */
     private $providerName;
 
+    /**
+     * @var string
+     */
+    private $credentialPath;
+
     public function __construct($config = [])
     {
         if (!empty($config)) {
@@ -83,5 +88,16 @@ class Credentials
     public function getProviderName()
     {
         return $this->providerName;
+    }
+
+    /**
+     * Credential path reported with this acquisition snapshot. Empty when the
+     * provider did not report one.
+     *
+     * @return string
+     */
+    public function getCredentialPath()
+    {
+        return $this->credentialPath;
     }
 }

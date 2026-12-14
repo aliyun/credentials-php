@@ -24,6 +24,14 @@ class CredentialsProviderWrap implements CredentialsInterface
     private $credentialsProvider;
 
     /**
+     * Path reported by the latest acquisition, read by SDK User-Agent
+     * assembly so no extra acquisition is triggered.
+     *
+     * @var string|null
+     */
+    private $lastCredentialPath;
+
+    /**
      * CLIProfileCredentialsProvider constructor.
      *
      * @param string $typeName
@@ -41,13 +49,33 @@ class CredentialsProviderWrap implements CredentialsInterface
     public function getCredential()
     {
         $credentials = $this->credentialsProvider->getCredentials();
-        return new CredentialModel([
+        $this->lastCredentialPath = $credentials->getCredentialPath();
+        $model = new CredentialModel([
             'accessKeyId' => $credentials->getAccessKeyId(),
             'accessKeySecret' => $credentials->getAccessKeySecret(),
             'securityToken' => $credentials->getSecurityToken(),
             'type' => $this->typeName,
             'providerName' => $credentials->getProviderName(),
         ]);
+        if ($this->lastCredentialPath !== null && $this->lastCredentialPath !== '') {
+            $model->credentialPath = $this->lastCredentialPath;
+        }
+        return $model;
+    }
+
+    /**
+     * Return the path observed for the latest acquisition. It is read by SDK
+     * user-agent assembly after signing so no extra acquisition is triggered.
+     * Older SDKs ignore it.
+     *
+     * @return string|null
+     */
+    public function getCredentialPath()
+    {
+        if ($this->lastCredentialPath === null || $this->lastCredentialPath === '') {
+            return null;
+        }
+        return $this->lastCredentialPath;
     }
 
     /**

@@ -31,6 +31,9 @@ class CredentialModel extends Model
         if (null !== $this->providerName) {
             $res['providerName'] = $this->providerName;
         }
+        if (null !== $this->credentialPath) {
+            $res['credentialPath'] = $this->credentialPath;
+        }
         return $res;
     }
     /**
@@ -57,6 +60,9 @@ class CredentialModel extends Model
         }
         if(isset($map['providerName'])){
             $model->providerName = $map['providerName'];
+        }
+        if (isset($map['credentialPath'])) {
+            $model->credentialPath = $map['credentialPath'];
         }
         return $model;
     }
@@ -99,6 +105,13 @@ class CredentialModel extends Model
     public $providerName;
 
     /**
+     * @description credential path
+     * @example e,a,r,t
+     * @var string
+     */
+    public $credentialPath;
+
+    /**
      * @return string
      */
     public function getAccessKeyId()
@@ -138,6 +151,11 @@ class CredentialModel extends Model
     public function getProviderName()
     {
         return $this->providerName;
+    }
+
+    public function getCredentialPath()
+    {
+        return $this->credentialPath;
     }
 
 }

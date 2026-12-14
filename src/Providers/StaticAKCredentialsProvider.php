@@ -4,6 +4,7 @@ namespace AlibabaCloud\Credentials\Providers;
 
 use AlibabaCloud\Credentials\Utils\Helper;
 use AlibabaCloud\Credentials\Utils\Filter;
+use AlibabaCloud\Credentials\Utils\CredentialPath;
 
 /**
  * @internal This class is intended for internal use within the package. 
@@ -23,6 +24,13 @@ class StaticAKCredentialsProvider implements CredentialsProvider
      * @var string
      */
     private $accessKeySecret;
+
+    /**
+     * Where the material fields came from: p (params), e (env) or m (mixed).
+     *
+     * @var string
+     */
+    private $source;
 
     /**
      * StaticAKCredentialsProvider constructor.
@@ -51,6 +59,11 @@ class StaticAKCredentialsProvider implements CredentialsProvider
             $this->accessKeySecret = $params['accessKeySecret'];
         }
 
+        $this->source = CredentialPath::materialSourceFromParams(
+            $params,
+            ['accessKeyId' => 'ALIBABA_CLOUD_ACCESS_KEY_ID', 'accessKeySecret' => 'ALIBABA_CLOUD_ACCESS_KEY_SECRET']
+        );
+
         Filter::accessKey($this->accessKeyId, $this->accessKeySecret);
     }
 
@@ -65,6 +78,7 @@ class StaticAKCredentialsProvider implements CredentialsProvider
             'accessKeyId' => $this->accessKeyId,
             'accessKeySecret' => $this->accessKeySecret,
             'providerName' => $this->getProviderName(),
+            'credentialPath' => $this->source . ',' . CredentialPath::TYPE_AK,
         ]);
     }
 

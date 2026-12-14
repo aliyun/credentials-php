@@ -4,6 +4,7 @@ namespace AlibabaCloud\Credentials\Providers;
 
 use AlibabaCloud\Credentials\Utils\Helper;
 use AlibabaCloud\Credentials\Utils\Filter;
+use AlibabaCloud\Credentials\Utils\CredentialPath;
 use AlibabaCloud\Credentials\Request\Request;
 use GuzzleHttp\Psr7\Uri;
 use GuzzleHttp\Exception\GuzzleException;
@@ -169,6 +170,7 @@ class RsaKeyPairCredentialsProvider extends SessionCredentialsProvider
             'securityToken' => $credentials['SecurityToken'],
             'expiration' => \strtotime($credentials['Expiration']),
             'providerName' => $this->getProviderName(),
+            'credentialPath' => CredentialPath::SOURCE_RSA_FILE . ',' . CredentialPath::ACTION_RSA . ',' . CredentialPath::TYPE_AK,
         ]), $this->getStaleTime(strtotime($credentials['Expiration'])));
     }
 

@@ -29,7 +29,7 @@ class Credential
     /**
      * Version of the Client
      */
-    const VERSION = '1.2.5';
+    const VERSION = '1.2.6';
 
     /**
      * @var Config
@@ -155,6 +155,7 @@ class Credential
                     'roleArn' => $config->roleArn,
                     'oidcProviderArn' => $config->oidcProviderArn,
                     'oidcTokenFilePath' => $config->oidcTokenFilePath,
+                    'oidcToken' => $config->oidcToken,
                     'roleSessionName' => $config->roleSessionName,
                     'policy' => $config->policy,
                     'durationSeconds' => $config->roleSessionExpiration,

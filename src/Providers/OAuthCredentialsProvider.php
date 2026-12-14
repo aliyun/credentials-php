@@ -4,6 +4,7 @@ namespace AlibabaCloud\Credentials\Providers;
 
 use AlibabaCloud\Credentials\Request\Request;
 use AlibabaCloud\Credentials\Credential\RefreshResult;
+use AlibabaCloud\Credentials\Utils\CredentialPath;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -205,6 +206,7 @@ class OAuthCredentialsProvider extends SessionCredentialsProvider
             'securityToken' => $json['securityToken'],
             'expiration' => $expiration,
             'providerName' => $this->getProviderName(),
+            'credentialPath' => CredentialPath::SOURCE_PARAMS . ',' . CredentialPath::ACTION_OAUTH . ',' . CredentialPath::TYPE_STS,
         ]), $this->getStaleTime($expiration));
     }
 

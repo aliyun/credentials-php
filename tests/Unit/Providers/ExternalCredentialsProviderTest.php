@@ -36,6 +36,7 @@ class ExternalCredentialsProviderTest extends TestCase
         self::assertEquals('ak', $credential->getAccessKeyId());
         self::assertEquals('sk', $credential->getAccessKeySecret());
         self::assertNull($credential->getSecurityToken());
+        self::assertSame('x,a', $credential->getCredentialPath());
         self::assertEquals('external', $credential->getProviderName());
     }
 
@@ -55,6 +56,8 @@ class ExternalCredentialsProviderTest extends TestCase
         self::assertEquals('ak', $credential->getAccessKeyId());
         self::assertEquals('sk', $credential->getAccessKeySecret());
         self::assertEquals('token', $credential->getSecurityToken());
+        self::assertSame('x,t', $credential->getCredentialPath());
+        self::assertSame('x,t', $provider->getCredentials()->getCredentialPath());
         self::assertTrue($callbackInvoked);
         self::assertEquals('token', $capturedArgs[2]);
         self::assertTrue($capturedArgs[3] > 0);

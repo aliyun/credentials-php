@@ -4,6 +4,7 @@ namespace AlibabaCloud\Credentials\Providers;
 
 use AlibabaCloud\Credentials\Utils\Helper;
 use AlibabaCloud\Credentials\Utils\Filter;
+use AlibabaCloud\Credentials\Utils\CredentialPath;
 use AlibabaCloud\Credentials\Request\Request;
 use Exception;
 use GuzzleHttp\Exception\GuzzleException;
@@ -196,6 +197,7 @@ class EcsRamRoleCredentialsProvider extends SessionCredentialsProvider
             'securityToken' => $credentials['SecurityToken'],
             'expiration' => \strtotime($credentials['Expiration']),
             'providerName' => $this->getProviderName(),
+            'credentialPath' => CredentialPath::SOURCE_INSTANCE . ',' . CredentialPath::ACTION_INSTANCE_ROLE . ',' . CredentialPath::TYPE_STS,
         ]), $this->getStaleTime(strtotime($credentials["Expiration"])), $this->getPrefetchTime(strtotime($credentials["Expiration"])));
     }
 

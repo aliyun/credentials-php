@@ -3,6 +3,7 @@
 namespace AlibabaCloud\Credentials\Providers;
 
 use AlibabaCloud\Credentials\Utils\Helper;
+use AlibabaCloud\Credentials\Utils\CredentialPath;
 use RuntimeException;
 
 /**
@@ -160,6 +161,11 @@ class ProfileCredentialsProvider implements CredentialsProvider
             'accessKeySecret' => $credentials->getAccessKeySecret(),
             'securityToken' => $credentials->getSecurityToken(),
             'providerName' => $this->getProviderName() . '/' . $this->credentialsProvider->getProviderName(),
+            'credentialPath' => CredentialPath::fromProfile(
+                $credentials->getCredentialPath(),
+                CredentialPath::SOURCE_SDK,
+                $credentials->getSecurityToken()
+            ),
         ]);
 
     }

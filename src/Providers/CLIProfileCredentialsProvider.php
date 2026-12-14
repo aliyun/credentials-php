@@ -3,6 +3,7 @@
 namespace AlibabaCloud\Credentials\Providers;
 
 use AlibabaCloud\Credentials\Utils\Helper;
+use AlibabaCloud\Credentials\Utils\CredentialPath;
 use RuntimeException;
 
 /**
@@ -103,10 +104,17 @@ class CLIProfileCredentialsProvider implements CredentialsProvider
                                     'securityToken' => Helper::unsetReturnNull($profile, 'sts_token'),
                                 ]);
                             case 'RamRoleArn':
-                                $innerProvider = new StaticAKCredentialsProvider([
+                                $baseCredentials = [
                                     'accessKeyId' => Helper::unsetReturnNull($profile, 'access_key_id'),
                                     'accessKeySecret' => Helper::unsetReturnNull($profile, 'access_key_secret'),
-                                ]);
+                                ];
+                                $securityToken = Helper::unsetReturnNull($profile, 'sts_token');
+                                if ($securityToken !== null && $securityToken !== '') {
+                                    $baseCredentials['securityToken'] = $securityToken;
+                                    $innerProvider = new StaticSTSCredentialsProvider($baseCredentials);
+                                } else {
+                                    $innerProvider = new StaticAKCredentialsProvider($baseCredentials);
+                                }
                                 return new RamRoleArnCredentialsProvider([
                                     'credentialsProvider' => $innerProvider,
                                     'roleArn' => Helper::unsetReturnNull($profile, 'ram_role_arn'),
@@ -215,6 +223,11 @@ class CLIProfileCredentialsProvider implements CredentialsProvider
             'accessKeySecret' => $credentials->getAccessKeySecret(),
             'securityToken' => $credentials->getSecurityToken(),
             'providerName' => $this->getProviderName() . '/' . $this->credentialsProvider->getProviderName(),
+            'credentialPath' => CredentialPath::fromProfile(
+                $credentials->getCredentialPath(),
+                CredentialPath::SOURCE_CLI,
+                $credentials->getSecurityToken()
+            ),
         ]);
     }
 

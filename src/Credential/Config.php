@@ -60,6 +60,9 @@ class Config extends Model
         if (null !== $this->externalId) {
             $res['externalId'] = $this->externalId;
         }
+        if (null !== $this->oidcToken) {
+            $res['oidcToken'] = $this->oidcToken;
+        }
         return $res;
     }
     /**
@@ -117,6 +120,9 @@ class Config extends Model
         if (isset($map['externalId'])) {
             $model->externalId = $map['externalId'];
         }
+        if (isset($map['oidcToken'])) {
+            $model->oidcToken = $map['oidcToken'];
+        }
         return $model;
     }
     /**
@@ -173,6 +179,12 @@ class Config extends Model
      * @var string
      */
     public $oidcTokenFilePath;
+
+    /**
+     * @description oidc token raw value
+     * @var string
+     */
+    public $oidcToken;
 
     /**
      * @description role session expiration
