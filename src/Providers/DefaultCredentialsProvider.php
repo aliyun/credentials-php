@@ -137,6 +137,7 @@ class DefaultCredentialsProvider implements CredentialsProvider
                 'accessKeySecret' => $credentials->getAccessKeySecret(),
                 'securityToken' => $credentials->getSecurityToken(),
                 'providerName' => $this->getProviderName() . '/' . $this->lastUsedCredentialsProvider->getProviderName(),
+                'credentialPath' => $credentials->getCredentialPath(),
             ]);
         }
 
@@ -156,6 +157,7 @@ class DefaultCredentialsProvider implements CredentialsProvider
                     'accessKeySecret' => $credentials->getAccessKeySecret(),
                     'securityToken' => $credentials->getSecurityToken(),
                     'providerName' => $this->getProviderName() . '/' . $provider->getProviderName(),
+                    'credentialPath' => $credentials->getCredentialPath(),
                 ]);
             } catch (Exception $exception) {
                 array_push($exceptionMessages, basename(str_replace('\\', '/', get_class($provider))) . ': ' . $exception->getMessage());

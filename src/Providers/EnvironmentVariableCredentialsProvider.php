@@ -3,6 +3,7 @@
 namespace AlibabaCloud\Credentials\Providers;
 
 use AlibabaCloud\Credentials\Utils\Helper;
+use AlibabaCloud\Credentials\Utils\CredentialPath;
 use InvalidArgumentException;
 
 /**
@@ -45,6 +46,7 @@ class EnvironmentVariableCredentialsProvider implements CredentialsProvider
                 'accessKeySecret' => $accessKeySecret,
                 'securityToken' => $securityToken,
                 'providerName' => $this->getProviderName(),
+                'credentialPath' => CredentialPath::SOURCE_ENV . ',' . CredentialPath::materialType($securityToken),
             ]);
         }
 
@@ -52,6 +54,7 @@ class EnvironmentVariableCredentialsProvider implements CredentialsProvider
             'accessKeyId' => $accessKeyId,
             'accessKeySecret' => $accessKeySecret,
             'providerName' => $this->getProviderName(),
+            'credentialPath' => CredentialPath::SOURCE_ENV . ',' . CredentialPath::TYPE_AK,
         ]);
     }
 

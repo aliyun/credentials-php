@@ -3,6 +3,7 @@
 namespace AlibabaCloud\Credentials\Providers;
 
 use AlibabaCloud\Credentials\Utils\Helper;
+use AlibabaCloud\Credentials\Utils\CredentialPath;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -72,12 +73,14 @@ class ExternalCredentialsProvider implements CredentialsProvider
             $this->invokeCredentialUpdateCallback($credential);
         }
 
+        $securityToken = isset($json['sts_token']) ? $json['sts_token'] : null;
         return new Credentials([
             'accessKeyId' => $this->credentials->getAccessKeyId(),
             'accessKeySecret' => $this->credentials->getAccessKeySecret(),
             'securityToken' => $this->credentials->getSecurityToken(),
             'expiration' => $this->credentials->getExpiration(),
             'providerName' => $this->getProviderName(),
+            'credentialPath' => $this->credentials->getCredentialPath(),
         ]);
     }
 
@@ -105,12 +108,14 @@ class ExternalCredentialsProvider implements CredentialsProvider
             $expiration = 0;
         }
 
+        $securityToken = isset($json['sts_token']) ? $json['sts_token'] : null;
         return new Credentials([
             'accessKeyId' => $json['access_key_id'],
             'accessKeySecret' => $json['access_key_secret'],
-            'securityToken' => isset($json['sts_token']) ? $json['sts_token'] : null,
+            'securityToken' => $securityToken,
             'expiration' => $expiration,
             'providerName' => $this->getProviderName(),
+            'credentialPath' => CredentialPath::SOURCE_EXTERNAL . ',' . CredentialPath::materialType($securityToken),
         ]);
     }
 

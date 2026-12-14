@@ -4,6 +4,7 @@ namespace AlibabaCloud\Credentials\Providers;
 
 use AlibabaCloud\Credentials\Utils\Helper;
 use AlibabaCloud\Credentials\Utils\Filter;
+use AlibabaCloud\Credentials\Utils\CredentialPath;
 
 /**
  * @internal This class is intended for internal use within the package. 
@@ -28,6 +29,13 @@ class StaticSTSCredentialsProvider implements CredentialsProvider
      * @var string
      */
     private $securityToken;
+
+    /**
+     * Where the material fields came from: p (params), e (env) or m (mixed).
+     *
+     * @var string
+     */
+    private $source;
 
     /**
      * StaticSTSCredentialsProvider constructor.
@@ -63,6 +71,15 @@ class StaticSTSCredentialsProvider implements CredentialsProvider
             $this->securityToken = $params['securityToken'];
         }
 
+        $this->source = CredentialPath::materialSourceFromParams(
+            $params,
+            [
+                'accessKeyId' => 'ALIBABA_CLOUD_ACCESS_KEY_ID',
+                'accessKeySecret' => 'ALIBABA_CLOUD_ACCESS_KEY_SECRET',
+                'securityToken' => 'ALIBABA_CLOUD_SECURITY_TOKEN',
+            ]
+        );
+
         Filter::accessKey($this->accessKeyId, $this->accessKeySecret);
         Filter::securityToken($this->securityToken);
     }
@@ -79,6 +96,7 @@ class StaticSTSCredentialsProvider implements CredentialsProvider
             'accessKeySecret' => $this->accessKeySecret,
             'securityToken' => $this->securityToken,
             'providerName' => $this->getProviderName(),
+            'credentialPath' => $this->source . ',' . CredentialPath::TYPE_STS,
         ]);
     }
 

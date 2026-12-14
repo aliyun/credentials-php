@@ -4,6 +4,7 @@ namespace AlibabaCloud\Credentials\Providers;
 
 use AlibabaCloud\Credentials\Utils\Helper;
 use AlibabaCloud\Credentials\Utils\Filter;
+use AlibabaCloud\Credentials\Utils\CredentialPath;
 use AlibabaCloud\Credentials\Request\Request;
 use GuzzleHttp\Psr7\Uri;
 use GuzzleHttp\Exception\GuzzleException;
@@ -35,6 +36,18 @@ class OIDCRoleArnCredentialsProvider extends SessionCredentialsProvider
      * @var string
      */
     private $oidcTokenFilePath;
+
+    /**
+     * @var string
+     */
+    private $oidcToken;
+
+    /**
+     * Where the OIDC token came from, recorded at construction time.
+     *
+     * @var string
+     */
+    private $oidcTokenSourcePath;
 
     /**
      * @var string
@@ -79,7 +92,9 @@ class OIDCRoleArnCredentialsProvider extends SessionCredentialsProvider
         $this->filterOptions($options);
         $this->filterRoleArn($params);
         $this->filterOIDCProviderArn($params);
+        $this->filterOIDCToken($params);
         $this->filterOIDCTokenFilePath($params);
+        $this->filterOIDCTokenSource($params);
         $this->filterRoleSessionName($params);
         $this->filterDurationSeconds($params);
         $this->filterPolicy($params);
@@ -122,7 +137,42 @@ class OIDCRoleArnCredentialsProvider extends SessionCredentialsProvider
             $this->oidcTokenFilePath = $params['oidcTokenFilePath'];
         }
 
-        Filter::oidcTokenFilePath($this->oidcTokenFilePath);
+        if ($this->oidcToken === null || $this->oidcToken === '') {
+            Filter::oidcTokenFilePath($this->oidcTokenFilePath);
+        }
+    }
+
+    private function filterOIDCToken(array $params)
+    {
+        if (Helper::envNotEmpty('ALIBABA_CLOUD_OIDC_TOKEN')) {
+            $this->oidcToken = Helper::env('ALIBABA_CLOUD_OIDC_TOKEN');
+        }
+
+        if (isset($params['oidcToken'])) {
+            $this->oidcToken = $params['oidcToken'];
+        }
+    }
+
+    /**
+     * Record the OIDC token source from construction so the acquisition result
+     * can report it without re-reading the environment later.
+     *
+     * @param array $params
+     */
+    private function filterOIDCTokenSource(array $params)
+    {
+        $paramToken = isset($params['oidcToken']) && $params['oidcToken'] !== null && $params['oidcToken'] !== '';
+        $paramFile = isset($params['oidcTokenFilePath']) && $params['oidcTokenFilePath'] !== null && $params['oidcTokenFilePath'] !== '';
+
+        if ($this->oidcToken !== null && $this->oidcToken !== '') {
+            $this->oidcTokenSourcePath = $paramToken
+                ? CredentialPath::SOURCE_PARAMS
+                : CredentialPath::SOURCE_ENV;
+        } elseif ($paramFile) {
+            $this->oidcTokenSourcePath = CredentialPath::SOURCE_PARAMS . ',' . CredentialPath::SOURCE_OIDC_FILE;
+        } else {
+            $this->oidcTokenSourcePath = CredentialPath::SOURCE_ENV . ',' . CredentialPath::SOURCE_OIDC_FILE;
+        }
     }
 
     private function filterRoleSessionName(array $params)
@@ -221,7 +271,9 @@ class OIDCRoleArnCredentialsProvider extends SessionCredentialsProvider
         $options['query']['RoleArn'] = $this->roleArn;
         $options['query']['OIDCProviderArn'] = $this->oidcProviderArn;
         try {
-            $oidcToken = file_get_contents($this->oidcTokenFilePath);
+            $oidcToken = ($this->oidcToken !== null && $this->oidcToken !== '')
+                ? $this->oidcToken
+                : file_get_contents($this->oidcTokenFilePath);
             $options['query']['OIDCToken'] = $oidcToken;
         } catch (Exception $exception) {
             throw new InvalidArgumentException($exception->getMessage());
@@ -253,6 +305,7 @@ class OIDCRoleArnCredentialsProvider extends SessionCredentialsProvider
             'securityToken' => $credentials['SecurityToken'],
             'expiration' => \strtotime($credentials['Expiration']),
             'providerName' => $this->getProviderName(),
+            'credentialPath' => $this->oidcTokenSourcePath . ',' . CredentialPath::ACTION_OIDC . ',' . CredentialPath::TYPE_STS,
         ]), $this->getStaleTime(strtotime($credentials['Expiration'])));
     }
 

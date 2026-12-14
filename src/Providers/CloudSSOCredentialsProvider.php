@@ -4,6 +4,7 @@ namespace AlibabaCloud\Credentials\Providers;
 
 use AlibabaCloud\Credentials\Request\Request;
 use AlibabaCloud\Credentials\Credential\RefreshResult;
+use AlibabaCloud\Credentials\Utils\CredentialPath;
 use GuzzleHttp\Psr7\Uri;
 use InvalidArgumentException;
 use RuntimeException;
@@ -153,6 +154,7 @@ class CloudSSOCredentialsProvider extends SessionCredentialsProvider
             'securityToken' => $credentials['SecurityToken'],
             'expiration' => $expiration,
             'providerName' => $this->getProviderName(),
+            'credentialPath' => CredentialPath::SOURCE_PARAMS . ',' . CredentialPath::ACTION_CLOUD_SSO . ',' . CredentialPath::TYPE_STS,
         ]), $this->getStaleTime($expiration));
     }
 

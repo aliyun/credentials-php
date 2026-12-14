@@ -4,6 +4,7 @@ namespace AlibabaCloud\Credentials\Providers;
 
 use AlibabaCloud\Credentials\Utils\Helper;
 use AlibabaCloud\Credentials\Utils\Filter;
+use AlibabaCloud\Credentials\Utils\CredentialPath;
 use AlibabaCloud\Credentials\Request\Request;
 use GuzzleHttp\Psr7\Uri;
 use GuzzleHttp\Exception\GuzzleException;
@@ -66,6 +67,13 @@ class RamRoleArnCredentialsProvider extends SessionCredentialsProvider
      * @var int
      */
     private $readTimeout = 5;
+
+    /**
+     * Path reported by the inner credentials provider at refresh time.
+     *
+     * @var string|null
+     */
+    private $previousCredentialPath;
 
     /**
      * RamRoleArnCredentialsProvider constructor.
@@ -233,6 +241,7 @@ class RamRoleArnCredentialsProvider extends SessionCredentialsProvider
         }
 
         $sessionCredentials = $this->credentialsProvider->getCredentials();
+        $this->previousCredentialPath = $sessionCredentials->getCredentialPath();
         $options['query']['AccessKeyId'] = $sessionCredentials->getAccessKeyId();
         if (!is_null($sessionCredentials->getSecurityToken())) {
             $options['query']['SecurityToken'] = $sessionCredentials->getSecurityToken();
@@ -263,6 +272,11 @@ class RamRoleArnCredentialsProvider extends SessionCredentialsProvider
             'securityToken' => $credentials['SecurityToken'],
             'expiration' => \strtotime($credentials['Expiration']),
             'providerName' => $this->getProviderName(),
+            'credentialPath' => CredentialPath::appendAction(
+                $this->previousCredentialPath,
+                CredentialPath::ACTION_ASSUME_ROLE,
+                CredentialPath::TYPE_STS
+            ),
         ]), $this->getStaleTime(strtotime($credentials['Expiration'])));
     }
 

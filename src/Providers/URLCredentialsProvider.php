@@ -4,6 +4,7 @@ namespace AlibabaCloud\Credentials\Providers;
 
 use AlibabaCloud\Credentials\Utils\Helper;
 use AlibabaCloud\Credentials\Utils\Filter;
+use AlibabaCloud\Credentials\Utils\CredentialPath;
 use AlibabaCloud\Credentials\Request\Request;
 use GuzzleHttp\Exception\GuzzleException;
 use InvalidArgumentException;
@@ -104,6 +105,7 @@ class URLCredentialsProvider extends SessionCredentialsProvider
             'securityToken' => $credentials['SecurityToken'],
             'expiration' => \strtotime($credentials['Expiration']),
             'providerName' => $this->getProviderName(),
+            'credentialPath' => CredentialPath::SOURCE_URI . ',' . CredentialPath::TYPE_STS,
         ]), $this->getStaleTime(strtotime($credentials['Expiration'])));
     }
 

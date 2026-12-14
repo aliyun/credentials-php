@@ -65,5 +65,7 @@ class BearerTokenCredentialTest extends TestCase
         $credentialModel = $credential->getCredential();
         $this->assertEquals($bearerToken, $credentialModel->getBearerToken());
         $this->assertEquals('bearer', $credentialModel->getType());
+        $this->assertEquals('p,b', $credentialModel->getCredentialPath(),
+            'a bearer token read from the direct config is a parameter source');
     }
 }
