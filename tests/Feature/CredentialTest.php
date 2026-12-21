@@ -4,7 +4,6 @@ namespace AlibabaCloud\Credentials\Tests\Feature;
 
 use AlibabaCloud\Credentials\Credential;
 use AlibabaCloud\Credentials\Credentials;
-use AlibabaCloud\Credentials\Utils\Helper;
 use AlibabaCloud\Credentials\Tests\Unit\Ini\VirtualRsaKeyPairCredential;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\GuzzleException;
@@ -50,21 +49,31 @@ class CredentialTest extends TestCase
     public function testRamRoleArnCredential()
     {
         Credentials::cancelMock();
+        Credentials::mockResponse(200, [], ['Credentials' => [
+            'AccessKeyId' => 'temporary-id',
+            'AccessKeySecret' => 'temporary-secret',
+            'SecurityToken' => 'temporary-token',
+            'Expiration' => '2099-01-01T00:00:00Z',
+        ]]);
         $config = new Credential\Config([
             'type'            => 'ram_role_arn',
-            'accessKeyId'     => Helper::envNotEmpty('ACCESS_KEY_ID'),
-            'accessKeySecret' => Helper::envNotEmpty('ACCESS_KEY_SECRET'),
-            'roleArn'         => Helper::envNotEmpty('ROLE_ARN'),
+            'accessKeyId'     => 'fixture-ACCESS_KEY_ID',
+            'accessKeySecret' => 'fixture-ACCESS_KEY_SECRET',
+            'roleArn'         => 'fixture-ROLE_ARN',
             'roleSessionName' => 'role_session_name',
             'policy'          => '',
         ]);
 
         $credential = new Credential($config);
 
-        // Assert
-        $result = $credential->getCredential();
-        $this->assertNotNull($result->getAccessKeyId());
-        $this->assertNotNull($result->getAccessKeySecret());
+        try {
+            $result = $credential->getCredential();
+        } finally {
+            Credentials::cancelMock();
+        }
+        $this->assertSame('temporary-id', $result->getAccessKeyId());
+        $this->assertSame('temporary-secret', $result->getAccessKeySecret());
+        $this->assertSame('temporary-token', $result->getSecurityToken());
         $this->assertEquals('ram_role_arn', $result->getType());
     }
 
@@ -82,7 +91,8 @@ class CredentialTest extends TestCase
             $this->expectExceptionMessageRegExp($reg);
         }
         Credentials::cancelMock();
-        $publicKeyId    = Helper::envNotEmpty('PUBLIC_KEY_ID');
+        Credentials::mockResponse(404, [], []);
+        $publicKeyId    = 'fixture-PUBLIC_KEY_ID';
         $privateKeyFile = VirtualRsaKeyPairCredential::privateKeyFileUrl();
         $config         = new Credential\Config([
             'type'           => 'rsa_key_pair',
@@ -91,10 +101,11 @@ class CredentialTest extends TestCase
         ]);
         $credential     = new Credential($config);
         // Assert
-        $result = $credential->getCredential();
-        $this->assertNotNull($result->getAccessKeyId());
-        $this->assertNotNull($result->getAccessKeySecret());
-        $this->assertEquals('rsa_key_pair', $result->getType());
+        try {
+            $credential->getCredential();
+        } finally {
+            Credentials::cancelMock();
+        }
     }
 
     /**
@@ -108,12 +119,7 @@ class CredentialTest extends TestCase
         Credentials::cancelMock();
         $credential = new Credential();
 
-        try {
-            $result = $credential->getCredential();
-        } catch (\Exception $e) {
-            $this->skipIfOIDCProviderFingerprintMismatch($e);
-            throw $e;
-        }
+        $result = $credential->getCredential();
         $this->assertNotNull($result->getAccessKeyId());
         $this->assertNotNull($result->getAccessKeySecret());
         $this->assertNotNull($result->getSecurityToken());
@@ -121,17 +127,12 @@ class CredentialTest extends TestCase
 
         $config = new Credential\Config([
             'type'            => 'oidc_role_arn',
-            'roleSessionName' => 'github_php_oidc_role_session_name',
+            'roleSessionName' => getenv('ALIBABA_CLOUD_ROLE_SESSION_NAME'),
         ]);
 
         $credential = new Credential($config);
 
-        try {
-            $result = $credential->getCredential();
-        } catch (\Exception $e) {
-            $this->skipIfOIDCProviderFingerprintMismatch($e);
-            throw $e;
-        }
+        $result = $credential->getCredential();
         $this->assertNotNull($result->getAccessKeyId());
         $this->assertNotNull($result->getAccessKeySecret());
         $this->assertNotNull($result->getSecurityToken());
@@ -140,31 +141,11 @@ class CredentialTest extends TestCase
 
     private function requireOIDCIntegration()
     {
-        $required = array(
-            'ALIBABA_CLOUD_ROLE_ARN',
-            'ALIBABA_CLOUD_OIDC_PROVIDER_ARN',
-            'ALIBABA_CLOUD_OIDC_TOKEN_FILE',
-        );
-        foreach ($required as $env) {
-            if (getenv($env) === false || getenv($env) === '') {
-                $this->markTestSkipped('skip OIDC integration test: ' . $env . ' is not set');
-            }
+        if (getenv('SDK_OIDC_INTEGRATION') !== '1') {
+            $this->markTestSkipped('Live OIDC integration is disabled');
         }
-
-        $tokenFile = getenv('ALIBABA_CLOUD_OIDC_TOKEN_FILE');
-        if (!is_readable($tokenFile)) {
-            $this->markTestSkipped('skip OIDC integration test: OIDC token file is not available: ' . $tokenFile);
-        }
+        $this->assertNotEmpty(getenv('ALIBABA_CLOUD_ROLE_ARN'));
+        $this->assertNotEmpty(getenv('ALIBABA_CLOUD_OIDC_PROVIDER_ARN'));
+        $this->assertFileExists(getenv('ALIBABA_CLOUD_OIDC_TOKEN_FILE'));
     }
-
-    private function skipIfOIDCProviderFingerprintMismatch(\Exception $e)
-    {
-        if (strpos($e->getMessage(), 'AuthenticationFail.OIDCToken.PublicKeyFingerprintMismatch') !== false) {
-            $this->markTestSkipped(
-                'skip OIDC integration test: configured OIDC provider discovery fingerprint is invalid: '
-                . $e->getMessage()
-            );
-        }
-    }
-
 }

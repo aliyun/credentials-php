@@ -71,11 +71,11 @@ class RequestTest extends TestCase
         // Setup
         $string = 'string';
         $privateKeyFile = VirtualRsaKeyPairCredential::privateKeyFileUrl();
-        $expected =
-            'gjWgwRf/BjOYbjrPleU9qzNrZXNO+Z9aiwxmbBj1TPF2/PEOjBy5/YSk+GfL2GGg5pkupzrKiG+4FQ4r+EjeQcdByRDv1x1eBrQHwAbieKmjLc1++vJWQQpSKJykMl5dRzADUwsXYzvCCvVCIXjYZJNsrdt/0G+gaRVX7oelAX+d1MiTjRam7Ugzxcr1nELz2dc3DOyhXqCw8loNtsFVNcrDC5B/urx4eYdAFWRYVbORdTTgPdOF/gNJOWPqQgvFQsICJpScwIXP2OntCjYj8EBGNafBK3bCe4jxHwtxBA72PmuJ/ZHxUqSstwbcVk5S40PlRIhqtrfn6ajxYk41SQ==';
+        $details = openssl_pkey_get_details(openssl_pkey_get_private(file_get_contents($privateKeyFile)));
 
         // Assert
-        static::assertEquals($expected, Request::shaHmac256WithRsasign($string, \file_get_contents($privateKeyFile)));
+        $signed = Request::shaHmac256WithRsasign($string, \file_get_contents($privateKeyFile));
+        static::assertSame(1, openssl_verify($string, base64_decode($signed), $details['key'], OPENSSL_ALGO_SHA256));
     }
 
     /**
