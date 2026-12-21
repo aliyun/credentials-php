@@ -137,6 +137,27 @@ class CredentialTest extends TestCase
         $this->assertNotNull($result->getAccessKeySecret());
         $this->assertNotNull($result->getSecurityToken());
         $this->assertEquals('oidc_role_arn', $result->getType());
+
+        $target = getenv('SDK_CI_TARGET_ROLE_ARN');
+        $this->assertNotEmpty($target);
+        $this->assertNotSame(getenv('ALIBABA_CLOUD_ROLE_ARN'), $target);
+        $chained = new Credential(new Credential\Config([
+            'type'                  => 'ram_role_arn',
+            'accessKeyId'           => $result->getAccessKeyId(),
+            'accessKeySecret'       => $result->getAccessKeySecret(),
+            'securityToken'         => $result->getSecurityToken(),
+            'roleArn'               => $target,
+            'roleSessionName'       => getenv('ALIBABA_CLOUD_ROLE_SESSION_NAME') . '-chain',
+            'roleSessionExpiration' => 900,
+            'externalId'            => 'for-test',
+        ]));
+        $session = $chained->getCredential();
+        $this->assertSame('ram_role_arn', $session->getType());
+        $this->assertNotEmpty($session->getAccessKeyId());
+        $this->assertNotEmpty($session->getAccessKeySecret());
+        $this->assertNotEmpty($session->getSecurityToken());
+        $this->assertTrue($session->getAccessKeyId() !== $result->getAccessKeyId());
+        $this->assertTrue($session->getSecurityToken() !== $result->getSecurityToken());
     }
 
     private function requireOIDCIntegration()
